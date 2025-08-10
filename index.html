@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KidDJ • Learn to DJ (for kids!)</title>
+  <meta name="description" content="A playful, kid‑friendly website that teaches the basics of DJing with two decks, a crossfader, simple filters, waveforms, recording, and an animated music‑note helper." />
+  <style>
+    :root{
+      --bg:#0f1226; --card:#171a36; --accent:#6ee7ff; --accent2:#ffd166; --good:#7cf29c; --text:#f4f7ff; --muted:#a9b3d4; --danger:#ff6b6b; --ink:#232755;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:ui-rounded,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,"Noto Color Emoji","Apple Color Emoji",sans-serif}
+    a{color:var(--accent)}
+    .app{display:grid;grid-template-rows:auto 1fr auto;min-height:100vh}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;background:linear-gradient(180deg,#191d3f,#131737)}
+    header h1{margin:0;font-size:clamp(22px,3vw,30px);letter-spacing:.5px}
+    header .logo{display:flex;align-items:center;gap:10px}
+    .tag{background:rgba(110,231,255,.15);border:1px solid rgba(110,231,255,.35);padding:4px 10px;border-radius:999px;font-size:12px;color:var(--accent)}
+
+    .shell{display:grid;grid-template-columns:1fr minmax(260px,420px) 1fr;gap:16px;padding:16px}
+
+    .deck{background:var(--card);border-radius:18px;padding:14px 14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35);position:relative}
+    .deck h2{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:8px}
+    .big-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;border:none;border-radius:14px;padding:12px 14px;cursor:pointer;transition:.15s;user-select:none}
+    .big-btn:active{transform:translateY(1px)}
+    .btn-play{background:var(--good);color:#0a1520}
+    .btn-stop{background:var(--danger);color:white}
+    .btn-muted{background:#2a2d50;color:var(--muted)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    .control{background:#1e2146;border-radius:14px;padding:10px}
+    .control label{font-size:12px;color:var(--muted)}
+    .control input[type="range"]{width:100%}
+    .meter{height:8px;background:#2b2f5e;border-radius:999px;overflow:hidden}
+    .meter > i{display:block;height:100%;width:20%;background:linear-gradient(90deg,#53f6a8,#6ee7ff)}
+
+    .wave{width:100%;height:72px;background:#0e1130;border:1px solid #2b2f5e;border-radius:10px;display:block}
+
+    .mixer{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center;position:relative}
+    .mixer h2{margin:0 0 10px}
+    .xfade-wrap{padding:10px 6px 0}
+    #xfader{width:100%}
+    .pads{margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .pad{aspect-ratio:1/1;border:none;border-radius:16px;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 8px 16px rgba(0,0,0,.25);transition:transform .08s}
+    .pad:active{transform:translateY(2px)}
+    .pad:nth-child(1){background:#ff7eb6;color:#2a1033}
+    .pad:nth-child(2){background:#ffd166;color:#3a2500}
+    .pad:nth-child(3){background:#7cf29c;color:#002b1a}
+    .pad:nth-child(4){background:#6ee7ff;color:#0a1420}
+
+    .file{display:flex;align-items:center;gap:8px}
+    .file input{flex:1}
+    .mini{font-size:12px;color:var(--muted)}
+
+    .teach{margin-top:10px;background:#141844;border:1px dashed #2b2f5e;border-radius:14px;padding:10px;text-align:left}
+    .teach h3{margin:0 0 6px;font-size:14px;color:#cbd5ff}
+    .goals{display:grid;gap:6px}
+    .goal{display:flex;align-items:center;gap:8px}
+    .goal input{accent-color:#7cf29c}
+    .goal.done label{color:#7cf29c;text-decoration:line-through}
+
+    .rec{display:flex;gap:8px;justify-content:center;margin-top:10px}
+    .rec .big-btn{padding:10px 12px}
+
+    footer{padding:10px 16px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px dashed #2b2f5e}
+
+    /* Music note helper */
+    .helper{position:fixed;right:18px;bottom:18px;z-index:50;display:flex;gap:10px;align-items:flex-end}
+    .bubble{max-width:min(360px,70vw);background:#101536;border:2px solid #3a3f7a;color:var(--text);padding:12px 14px;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.35);font-size:14px}
+    .note{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #88f, #55a);display:grid;place-items:center;box-shadow:0 10px 18px rgba(0,0,0,.35);position:relative;overflow:hidden}
+    .note svg{width:42px;height:42px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+    .note::after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg, transparent 0 300deg, rgba(255,255,255,.12) 320deg 360deg);mix-blend-mode:overlay;animation:spin 8s linear infinite}
+    @keyframes spin{to{transform:rotate(1turn)}}
+
+    .helper .actions{display:flex;gap:6px;margin-top:6px}
+    .chip{background:#232755;border:1px solid #38408f;color:#cbd5ff;font-size:12px;border-radius:999px;padding:6px 10px;cursor:pointer}
+
+    .hidden{display:none !important}
+    .time{font-variant-numeric:tabular-nums}
+
+    /* Responsive */
+    @media (max-width: 980px){ .shell{grid-template-columns:1fr;} .mixer{order:-1} }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 12a8 8 0 1 1 16 0" stroke="#6ee7ff" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#7cf29c"/></svg>
+        <h1>KidDJ</h1>
+        <span class="tag">Learn • Mix • Play</span>
+      </div>
+      <div class="mini">Load two songs, set BPM with Tap, and try recording your mix ✨</div>
+    </header>
+
+    <main class="shell">
+      <!-- Deck A -->
+      <section class="deck" id="deckA">
+        <h2>Deck A <span id="titleA" class="mini">(no song loaded)</span></h2>
+        <canvas id="waveA" class="wave" aria-hidden="true"></canvas>
+        <div class="file" style="margin-top:8px">
+          <input id="fileA" type="file" accept="audio/*" />
+          <button class="big-btn btn-muted" id="demoA">Demo</button>
+          <button class="big-btn btn-muted" id="syncA" title="Sync A to target BPM">Sync</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="big-btn btn-play" id="playA">▶ Play</button>
+          <button class="big-btn btn-stop" id="stopA">■ Stop</button>
+          <div class="mini time" id="timeA">00:00 / 00:00</div>
+        </div>
+        <div class="controls">
+          <div class="control">
+            <label>Volume</label>
+            <input id="volA" type="range" min="0" max="1" step="0.01" value="0.9" />
+            <div class="meter"><i id="meterA" style="width:0%"></i></div>
+          </div>
+          <div class="control">
+            <label>Filter (sweep)</label>
+            <input id="filterA" type="range" min="0" max="1" step="0.001" value="0.5" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Mixer / Crossfader & Pads & Tempo/Record & Lessons -->
+      <section class="mixer" id="mixer">
+        <h2>Mixer</h2>
+        <div class="xfade-wrap">
+          <label class="mini">Crossfader</label>
+          <input id="xfader" type="range" min="0" max="1" step="0.001" value="0.5" />
+          <div class="mini">◀ Deck A &nbsp;–&nbsp; Deck B ▶</div>
+        </div>
+
+        <div class="row" style="justify-content:center;gap:8px;margin-top:10px">
+          <button class="big-btn btn-muted" id="tapBtn" title="Tap tempo">TAP</button>
+          <div class="mini">Target BPM: <strong id="bpmLabel">100</strong></div>
+          <button class="big-btn btn-muted" id="nudgel">⟵ Nudge</button>
+          <button class="big-btn btn-muted" id="nudger">Nudge ⟶</button>
+        </div>
+
+        <div class="pads">
+          <button class="pad" data-note="C">C</button>
+          <button class="pad" data-note="E">E</button>
+          <button class="pad" data-note="G">G</button>
+          <button class="pad" data-note="Beat">Beat</button>
+        </div>
+
+        <div class="rec">
+          <button class="big-btn" id="recStart" style="background:#ffd166;color:#3a2500">● Start Recording</button>
+          <button class="big-btn" id="recStop" style="background:#ff7eb6;color:#2a1033" disabled>■ Stop & Save</button>
+          <a id="recDownload" class="big-btn btn-muted" download="KidDJ_Mix.webm" style="text-decoration:none;display:none">⬇︎ Download</a>
+        </div>
+
+        <div class="teach">
+          <h3>Lesson Mode ✅</h3>
+          <div class="goals">
+            <div class="goal" id="g-loadA"><input type="checkbox" disabled><label>Load a song on Deck A</label></div>
+            <div class="goal" id="g-loadB"><input type="checkbox" disabled><label>Load a song on Deck B</label></div>
+            <div class="goal" id="g-playBoth"><input type="checkbox" disabled><label>Play both decks</label></div>
+            <div class="goal" id="g-xfader"><input type="checkbox" disabled><label>Move the crossfader</label></div>
+            <div class="goal" id="g-filter"><input type="checkbox" disabled><label>Turn a filter knob</label></div>
+            <div class="goal" id="g-pads"><input type="checkbox" disabled><label>Tap a colorful pad</label></div>
+            <div class="goal" id="g-record"><input type="checkbox" disabled><label>Record at least 5 seconds</label></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Deck B -->
+      <section class="deck" id="deckB">
+        <h2>Deck B <span id="titleB" class="mini">(no song loaded)</span></h2>
+        <canvas id="waveB" class="wave" aria-hidden="true"></canvas>
+        <div class="file" style="margin-top:8px">
+          <input id="fileB" type="file" accept="audio/*" />
+          <button class="big-btn btn-muted" id="demoB">Demo</button>
+          <button class="big-btn btn-muted" id="syncB" title="Sync B to target BPM">Sync</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="big-btn btn-play" id="playB">▶ Play</button>
+          <button class="big-btn btn-stop" id="stopB">■ Stop</button>
+          <div class="mini time" id="timeB">00:00 / 00:00</div>
+        </div>
+        <div class="controls">
+          <div class="control">
+            <label>Volume</label>
+            <input id="volB" type="range" min="0" max="1" step="0.01" value="0.9" />
+            <div class="meter"><i id="meterB" style="width:0%"></i></div>
+          </div>
+          <div class="control">
+            <label>Filter (sweep)</label>
+            <input id="filterB" type="range" min="0" max="1" step="0.001" value="0.5" />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>Tip: Tap the tempo to set a Target BPM, press Sync on each deck, then crossfade while counting 1‑2‑3‑4.</div>
+      <div><a href="#" id="resetBtn">Reset</a></div>
+    </footer>
+  </div>
+
+  <!-- Music Note Helper (Notey) -->
+  <div class="helper" id="helper">
+    <div class="bubble" id="bubble"></div>
+    <div class="note" aria-hidden="true" title="Notey the helper">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="music note">
+        <path d="M40 12v28.5a7.5 7.5 0 1 1-3-6V18l-14 4v18.5a7.5 7.5 0 1 1-3-6V16l20-6z" fill="#fff" />
+      </svg>
+    </div>
+  </div>
+
+  <script>
+  // Kid-friendly DJ trainer using Web Audio API with media elements + waveforms + recording + lesson mode
+  (()=>{
+    const fmt=(s)=>{const m=Math.floor(s/60)||0,sec=Math.floor(s%60)||0;return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;};
+    const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+
+    const AudioContext = window.AudioContext || window.webkitAudioContext; const actx = new AudioContext();
+
+    // Recording bus
+    const recordDest = actx.createMediaStreamDestination();
+
+    // Deck factory
+    function createDeck(prefix){
+      const audio = new Audio(); audio.crossOrigin = "anonymous"; audio.preload='metadata'; audio.loop=false;
+      const srcNode = actx.createMediaElementSource(audio);
+      const gain = actx.createGain();
+      const biq  = actx.createBiquadFilter(); biq.type='peaking'; biq.frequency.value=1000; biq.Q.value=0.7; biq.gain.value=0;
+      const analyser = actx.createAnalyser(); analyser.fftSize=2048; const tbuf=new Uint8Array(analyser.fftSize);
+
+      // route: src -> biq -> gain -> analyser -> speakers & recorder
+      srcNode.connect(biq).connect(gain).connect(analyser);
+      analyser.connect(actx.destination);
+      analyser.connect(recordDest);
+
+      // UI refs
+      const el = {
+        file: document.getElementById('file'+prefix), demo: document.getElementById('demo'+prefix),
+        play: document.getElementById('play'+prefix), stop: document.getElementById('stop'+prefix),
+        vol: document.getElementById('vol'+prefix), filter: document.getElementById('filter'+prefix),
+        meter: document.getElementById('meter'+prefix), time: document.getElementById('time'+prefix),
+        title: document.getElementById('title'+prefix), wave: document.getElementById('wave'+prefix), sync: document.getElementById('sync'+prefix)
+      };
+
+      let fileName=null; let started=false; let lastPlayTime=0;
+
+      el.file.addEventListener('change', e=>{ const f=e.target.files?.[0]; if(!f) return; if(!f.type.startsWith('audio/')){alert('Please choose an audio file.');return;} const url=URL.createObjectURL(f); audio.src=url; audio.load(); fileName=f.name; el.title.textContent=`(${fileName})`; markGoal('load'+prefix); Notey.say("Nice pick! Press ▶ Play, then use the crossfader."); });
+      el.demo.addEventListener('click', ()=>{ generateDemoLoop(audio).then(name=>{ fileName=name; el.title.textContent=`(${fileName})`; Notey.say("Demo loaded! Turn the Filter knob to make a swoosh ✨"); markGoal('load'+prefix); }); });
+
+      el.play.addEventListener('click', async ()=>{ if(actx.state==='suspended') await actx.resume(); audio.play(); started=true; lastPlayTime=performance.now(); checkPlayBoth(); });
+      el.stop.addEventListener('click', ()=>{ audio.pause(); audio.currentTime=0; });
+
+      el.vol.addEventListener('input', e=>{ gain.gain.value=parseFloat(e.target.value); }); gain.gain.value=parseFloat(el.vol.value);
+
+      el.filter.addEventListener('input', e=>{ const v=parseFloat(e.target.value); if(Math.abs(v-0.5)<0.02){ biq.gain.value=0; biq.frequency.value=1000; }
+        else if(v<0.5){ const t=1-(v/0.5); biq.type='lowpass'; biq.frequency.value=200+t*8000; biq.Q.value=0.7; }
+        else { const t=(v-0.5)/0.5; biq.type='highshelf'; biq.frequency.value=1500; biq.gain.value=t*12; biq.Q.value=0.0001; } markGoal('filter'); });
+
+      audio.addEventListener('timeupdate', ()=>{ if(isFinite(audio.duration)) el.time.textContent=`${fmt(audio.currentTime)} / ${fmt(audio.duration)}`; });
+
+      // Waveform draw
+      const ctx = el.wave.getContext('2d');
+      function drawWave(){
+        const w=el.wave.width=el.wave.clientWidth, h=el.wave.height=el.wave.clientHeight;
+        ctx.clearRect(0,0,w,h); ctx.fillStyle='#0c1030'; ctx.fillRect(0,0,w,h);
+        analyser.getByteTimeDomainData(tbuf);
+        ctx.lineWidth=2; ctx.strokeStyle='#6ee7ff'; ctx.beginPath();
+        const slice=w/tbuf.length; for(let i=0;i<tbuf.length;i++){ const v=(tbuf[i]-128)/128; const y=h/2 + v*h*0.4; const x=i*slice; (i?ctx.lineTo(x,y):ctx.moveTo(x,y)); }
+        ctx.stroke();
+        requestAnimationFrame(drawWave);
+      } drawWave();
+
+      // Simple sync: set playbackRate so that deck's effective BPM ~ targetBPM
+      el.sync.addEventListener('click', ()=>{ const rate = clamp(targetBPM / currentBPM(), 0.5, 2); audio.playbackRate = rate; Notey.say(`Synced ${prefix} to target BPM (rate x${rate.toFixed(2)})`); });
+
+      // Very light BPM estimate from last 8 tap intervals (shared target). If none, fall back
+      function currentBPM(){ return fallbackBPM || 100; }
+
+      // Meter tick
+      const fbuf=new Uint8Array(analyser.frequencyBinCount);
+      function tick(){ analyser.getByteFrequencyData(fbuf); let sum=0; for(const x of fbuf) sum+=x*x; const rms=Math.sqrt(sum/fbuf.length)/255; document.getElementById('meter'+prefix).style.width=`${Math.min(100,Math.round(rms*100))}%`; requestAnimationFrame(tick); }
+      tick();
+
+      return { audio, gain };
+    }
+
+    const A=createDeck('A'); const B=createDeck('B');
+
+    // Crossfader (equal-power)
+    const xfader=document.getElementById('xfader');
+    function updateX(){ const x=parseFloat(xfader.value); const a=Math.cos(x*Math.PI/2); const b=Math.cos((1-x)*Math.PI/2); A.gain.gain.value=a*parseFloat(document.getElementById('volA').value); B.gain.gain.value=b*parseFloat(document.getElementById('volB').value); markGoal('xfader'); }
+    xfader.addEventListener('input', updateX); updateX();
+
+    // Pads
+    document.querySelectorAll('.pad').forEach(btn=>{ btn.addEventListener('click', ()=>{ if(actx.state==='suspended') actx.resume(); const what=btn.dataset.note; if(what==='Beat'){ playKick(); } else { playTone(what); } markGoal('pads'); }); });
+
+    function playTone(name){ const osc=actx.createOscillator(); const g=actx.createGain(); const now=actx.currentTime; const freq=name==='C'?261.63: name==='E'?329.63:392.00; osc.frequency.setValueAtTime(freq,now); osc.type='triangle'; g.gain.setValueAtTime(0.0001,now); g.gain.exponentialRampToValueAtTime(0.4,now+0.01); g.gain.exponentialRampToValueAtTime(0.0001,now+0.6); osc.connect(g).connect(actx.destination); osc.start(now); osc.stop(now+0.7); }
+    function playKick(){ const o=actx.createOscillator(); const g=actx.createGain(); const now=actx.currentTime; o.type='sine'; o.frequency.setValueAtTime(150,now); o.frequency.exponentialRampToValueAtTime(45,now+0.12); g.gain.setValueAtTime(0.9,now); g.gain.exponentialRampToValueAtTime(0.0001,now+0.15); o.connect(g).connect(actx.destination); o.start(now); o.stop(now+0.16); }
+
+    // Demo loop generator
+    async function generateDemoLoop(audioEl){ const sr=44100, seconds=8; const offline=new OfflineAudioContext(2,sr*seconds,sr); const master=offline.createGain(); master.gain.value=0.8; master.connect(offline.destination);
+      function hat(t){ const o=offline.createOscillator(), g=offline.createGain(); o.type='square'; o.frequency.value=8000; g.gain.value=0.05; g.gain.exponentialRampToValueAtTime(0.0001,t+0.03); o.connect(g).connect(master); o.start(t); o.stop(t+0.03);}    
+      function kick(t){ const o=offline.createOscillator(), g=offline.createGain(); o.type='sine'; o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(45,t+0.12); g.gain.setValueAtTime(1,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.13); o.connect(g).connect(master); o.start(t); o.stop(t+0.14);} 
+      function bass(t){ const o=offline.createOscillator(), g=offline.createGain(); o.type='sawtooth'; o.frequency.value=55; g.gain.value=0.2; g.gain.exponentialRampToValueAtTime(0.0001,t+0.4); o.connect(g).connect(master); o.start(t); o.stop(t+0.41);}    
+      const bpm=targetBPM||100; const beat=60/bpm; for(let bar=0; bar<4; bar++){ const base=bar*4*beat; kick(base+0*beat); kick(base+2*beat); for(let i=0;i<4;i++) hat(base+i*beat); bass(base+0*beat);} const rendered=await offline.startRendering(); const blob=await audioBufferToWavBlob(rendered); const url=URL.createObjectURL(blob); audioEl.src=url; audioEl.loop=true; audioEl.load(); return `Demo Loop (${Math.round(bpm)} BPM)`; }
+
+    async function audioBufferToWavBlob(buffer){ const numOfChan=buffer.numberOfChannels; const length=buffer.length*numOfChan*2+44; const ab=new ArrayBuffer(length); const view=new DataView(ab); const channels=[]; let offset=0; function setUint16(d){view.setUint16(offset,d,true);offset+=2;} function setUint32(d){view.setUint32(offset,d,true);offset+=4;} setUint32(0x46464952); setUint32(length-8); setUint32(0x45564157); setUint32(0x20746d66); setUint32(16); setUint16(1); setUint16(numOfChan); setUint32(buffer.sampleRate); setUint32(buffer.sampleRate*2*numOfChan); setUint16(numOfChan*2); setUint16(16); setUint32(0x61746164); setUint32(length-offset-4); for(let i=0;i<numOfChan;i++) channels.push(buffer.getChannelData(i)); const inter=new Float32Array(buffer.length*numOfChan); for(let i=0;i<buffer.length;i++){ for(let ch=0; ch<numOfChan; ch++) inter[i*numOfChan+ch]=channels[ch][i]; } let idx=0; while(offset<length){ let s=Math.max(-1,Math.min(1,inter[idx++])); view.setInt16(offset,s<0?s*0x8000:s*0x7FFF,true); offset+=2; } return new Blob([ab],{type:'audio/wav'}); }
+
+    // TEMPO: Tap tempo and nudges
+    const tapBtn=document.getElementById('tapBtn'); const bpmLabel=document.getElementById('bpmLabel');
+    let taps=[]; let targetBPM=100; let fallbackBPM=100; let lastTap=0;
+    tapBtn.addEventListener('click', ()=>{ const now=performance.now(); if(lastTap && now-lastTap>2000) taps=[]; if(lastTap) taps.push(now-lastTap); lastTap=now; if(taps.length>1){ const avg=taps.slice(-8).reduce((a,b)=>a+b,0)/Math.min(8,taps.length); const bpm=60000/avg; targetBPM=Math.round(clamp(bpm,60,180)); bpmLabel.textContent=targetBPM; Notey.say(`Target BPM set to ${targetBPM}`); } });
+
+    // global nudge adjusts both decks slightly (tempo bend feel)
+    const nudgel=document.getElementById('nudgel'); const nudger=document.getElementById('nudger');
+    function bend(dir){ const amt=dir<0?0.98:1.02; A.audio.playbackRate=clamp(A.audio.playbackRate*amt,0.5,2); B.audio.playbackRate=clamp(B.audio.playbackRate*amt,0.5,2); }
+    nudgel.onclick=()=>bend(-1); nudger.onclick=()=>bend(1);
+
+    // PLAY BOTH goal checker
+    function checkPlayBoth(){ if(!A.audio.paused && !B.audio.paused) markGoal('playBoth'); }
+    A.audio.addEventListener('play', checkPlayBoth); B.audio.addEventListener('play', checkPlayBoth);
+
+    // Recording via MediaRecorder from recordDest
+    const recStart=document.getElementById('recStart'); const recStop=document.getElementById('recStop'); const recDownload=document.getElementById('recDownload');
+    let rec=null; let recChunks=[]; let recStartedAt=0;
+    recStart.addEventListener('click', ()=>{ try{ rec=new MediaRecorder(recordDest.stream); }catch(err){ alert('Recording not supported in this browser.'); return; } recChunks=[]; rec.ondataavailable=(e)=>{ if(e.data.size>0) recChunks.push(e.data); }; rec.onstop=()=>{ const blob=new Blob(recChunks,{type:rec.mimeType||'audio/webm'}); const url=URL.createObjectURL(blob); recDownload.href=url; recDownload.style.display='inline-flex'; recDownload.download=`KidDJ_Mix_${Date.now()}.webm`; Notey.say('Mix saved! Click Download to keep it.'); }; rec.start(); recStartedAt=performance.now(); recStart.disabled=true; recStop.disabled=false; recDownload.style.display='none'; Notey.say('Recording… Have fun!'); });
+    recStop.addEventListener('click', ()=>{ if(rec && rec.state!=='inactive'){ rec.stop(); const dur=(performance.now()-recStartedAt)/1000; if(dur>5) markGoal('record'); } recStart.disabled=false; recStop.disabled=true; });
+
+    // Notey helper & lesson mode
+    const Notey = (()=>{ const bubble=document.getElementById('bubble'); const helper=document.getElementById('helper'); const script=["Hi! I’m Notey 🎵. Let’s learn to DJ!","Load a song on Deck A or tap Demo to get a beat.","Load a song on Deck B. Ready to blend?","Press ▶ on both decks, then slide the crossfader left ↔ right.","Try the Filter knobs to make whooshes and sparkles!","Tap the colorful pads to add fun sounds.","Tap TAP a few times to set the tempo, then press Sync on each deck.","Hit Start Recording and save your mix!"]; let step=0; let hideTimer=null; function say(text){ bubble.textContent=text; helper.classList.remove('hidden'); if(hideTimer) clearTimeout(hideTimer); hideTimer=setTimeout(()=>helper.classList.add('hidden'), 9000);} function next(){ step=Math.min(script.length-1,step+1); say(script[step]); } function prev(){ step=Math.max(0,step-1); say(script[step]); } const actions=document.createElement('div'); actions.className='actions'; const prevBtn=Object.assign(document.createElement('button'),{className:'chip',textContent:'◀ Back'}); const nextBtn=Object.assign(document.createElement('button'),{className:'chip',textContent:'Next ▶'}); const hideBtn=Object.assign(document.createElement('button'),{className:'chip',textContent:'Hide'}); actions.append(prevBtn,nextBtn,hideBtn); bubble.after(actions); prevBtn.onclick=prev; nextBtn.onclick=next; hideBtn.onclick=()=>helper.classList.add('hidden'); say(script[0]); return { say, next }; })();
+
+    // Goals
+    const goalMap={ loadA:'g-loadA', loadB:'g-loadB', playBoth:'g-playBoth', xfader:'g-xfader', filter:'g-filter', pads:'g-pads', record:'g-record' };
+    function markGoal(key){ const id=goalMap[key]; if(!id) return; const row=document.getElementById(id); if(row && !row.classList.contains('done')){ row.classList.add('done'); const cb=row.querySelector('input'); if(cb) cb.checked=true; }}
+
+    // Reset
+    document.getElementById('resetBtn').addEventListener('click', (e)=>{ e.preventDefault(); location.reload(); });
+
+    // First interaction resume
+    window.addEventListener('click', async ()=>{ if(actx.state==='suspended'){ try{ await actx.resume(); } catch{} } }, { once:true });
+  })();
+  </script>
+</body>
+</html>
